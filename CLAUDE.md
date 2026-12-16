@@ -104,7 +104,8 @@ justfile    `just dev` runs backend (bacon) + frontend (vite) together
   active only when `OTEL_EXPORTER_OTLP_ENDPOINT` is set (all knobs = standard
   `OTEL_*` vars, nothing DICE-prefixed); unset → a complete no-op. Counters for
   games/joins/rolls/bots/reaps/client-errors + live rooms/sockets gauges, and
-  `warn!`/`error!` lines exported as OTLP log records. **No traces.**
+  every log line that passes `RUST_LOG` (default `info,dice_backend=debug`)
+  exported as an OTLP log record. **No traces.**
 - **The frontend reports its own failures** — everything funnels through
   `frontend/src/lib/report.ts` → `POST /api/client-error` (our backend, never the
   collector directly: the browser holds no ingest credential and the backend
@@ -157,11 +158,13 @@ justfile    `just dev` runs backend (bacon) + frontend (vite) together
   guards: `DICE_TRUST_PROXY` (false), `DICE_RL_CREATE_PER_MIN` (10),
   `DICE_RL_JOIN_PER_MIN` (60), `DICE_RL_CLIENT_ERR_PER_MIN` (6),
   `DICE_WS_PER_IP` (24), `DICE_MAX_WS` (20000),
-  `DICE_WS_MSGS_PER_SEC` (20). Full env table + the trust-proxy rule in
-  `README.md`; rationale in `SECURITY.md`.
+  `DICE_WS_MSGS_PER_SEC` (20). Full env table in `docs/configuration.md`, the
+  trust-proxy rule in `docs/self-hosting.md`; rationale in `SECURITY.md`.
 - `just check` = clippy + rustfmt + `yarn validate` + a built-bundle syntax-floor
-  assertion. `just test` = cargo + vitest. (e2e is `cd frontend && yarn e2e`; the
-  spawned-binary Rust tests are `cargo test -p dice-integration -- --ignored`.)
+  assertion. `just test` = cargo + vitest. (e2e is `cd frontend && yarn e2e`; it
+  runs `target/debug/dice-backend` against `frontend/dist`, so run `cargo build`
+  and `yarn build` first, and `yarn e2e:install` once. The spawned-binary Rust
+  tests are `cargo test -p dice-integration -- --ignored`.)
 - **`main` requires a PR + a passing `ci-gate`** (a repo ruleset — note the
   *legacy* branch-protection API reports "not protected", so check rulesets, not
   that). An admin can bypass it, but bypassing skips the check that gates the
