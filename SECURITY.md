@@ -8,9 +8,8 @@ path traversal, no secret leakage) and must degrade gracefully under abuse.
 
 ## Trust boundaries
 
-- **No edge auth.** Unlike most family apps, dice is **not** behind oauth2-proxy
-  forward-auth and has no `X-Auth-Request-*` gate — that's the whole point (guests
-  join without logging in). Deploy it un-gated (not in raspi's `_gated_hosts`).
+- **No login in front.** dice has no accounts and reads no identity from a proxy,
+  because guests join without logging in. Deploy it without an auth proxy.
 - **Per-game secret token.** Create/join return a `token` that authenticates the
   WebSocket and every action. It's never serialized into snapshots
   (`#[serde(skip)]`), so it isn't leaked to other players; only the public
@@ -22,12 +21,11 @@ path traversal, no secret leakage) and must degrade gracefully under abuse.
 - **CSP.** The backend sets `default-src 'self'` with `script-src 'self'
   'unsafe-inline'`, `img-src 'self' data: blob:` (canvas dice textures + QR data
   URLs), and `connect-src 'self'` (same-origin WebSocket). Fonts are self-hosted
-  (`font-src 'self'`), so the app makes **no third-party requests** at runtime.
-  `'unsafe-inline'` is
-  required for SvelteKit's inline bootstrap script (no stable hash across
-  bumps); it's an accepted, low-risk trade-off here because the app renders **no
-  user-supplied HTML** (Svelte auto-escapes every interpolation; there is no
-  `{@html}`), so there's no injection sink to exploit. No `unsafe-eval` /
+  (`font-src 'self' data:`), so the app makes **no third-party requests** at
+  runtime. `'unsafe-inline'` is required for SvelteKit's inline bootstrap script
+  (no stable hash across bumps); it's an accepted, low-risk trade-off here because
+  the app renders **no user-supplied HTML** (Svelte auto-escapes every
+  interpolation; there is no `{@html}`), so there's no injection sink to exploit. No `unsafe-eval` /
   `wasm-*` (three.js + cannon-es are plain JS). `frame-ancestors 'none'`,
   `object-src 'none'`.
 - **No database, no filesystem writes from input.** Game state is in memory only.
@@ -62,12 +60,16 @@ is still the edge's job):
 - **Client-IP trust** — per-IP limits key on the real client IP. `DICE_TRUST_PROXY`
   gates whether `X-Forwarded-For` / `X-Real-IP` are believed: **on** behind a
   trusted proxy (else all clients collapse into one bucket), **off** when directly
-  exposed (else the header is forgeable to dodge limits). See `README.md`.
+  exposed (else the header is forgeable to dodge limits). `X-Real-IP` is believed
+  first, so the proxy must overwrite the one a client sends. See
+  [Self-hosting](docs/self-hosting.md#put-it-on-the-internet).
 
 ## Secrets
 
-There are none to inject — dice has no API keys, DB, or upstreams. `.env` (local
-bind/TTL config only) is gitignored. Containers run as a non-root UID (1000).
+dice has no API keys, database or upstream services, so it needs none to run. If
+telemetry is on and the collector asks for a credential, it goes in
+`OTEL_EXPORTER_OTLP_HEADERS`. `.env` (local settings) is gitignored. Containers
+run as a non-root UID (1000).
 
 ## Accepted risks
 
@@ -90,8 +92,10 @@ bind/TTL config only) is gitignored. Containers run as a non-root UID (1000).
   browser can report why it failed to start via `POST /api/client-error`, which is
   rate limited per IP, body-capped at 1 KiB, accepts only a closed `kind` enum,
   and sanitizes + truncates every text field before it's logged. It exists to make
-  bug reports actionable, not to identify users — no IDs, no correlation, and
-  nothing is stored unless an OTLP endpoint is configured.)
+  bug reports actionable, not to identify users — no IDs and no correlation. Each
+  report is one line in the server's log, with the page's URL, which includes the
+  game's code, and the browser's User-Agent. It leaves the server only when an OTLP
+  endpoint is configured.)
 
 ## Reporting
 
