@@ -1357,7 +1357,7 @@ __metadata:
     jsqr: "npm:^1.4.0"
     playwright: "npm:^1.62.1"
     prettier: "npm:^3.9.6"
-    prettier-plugin-svelte: "npm:^4.0.1"
+    prettier-plugin-svelte: "npm:^4.2.0"
     qrcode: "npm:^1.5.4"
     svelte: "npm:^5.57.1"
     svelte-check: "npm:^4.7.6"
@@ -2620,13 +2620,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"prettier-plugin-svelte@npm:^4.0.1":
-  version: 4.1.1
-  resolution: "prettier-plugin-svelte@npm:4.1.1"
+"prettier-plugin-svelte@npm:^4.2.0":
+  version: 4.2.0
+  resolution: "prettier-plugin-svelte@npm:4.2.0"
   peerDependencies:
     prettier: ^3.0.0
     svelte: ^5.0.0
-  checksum: 10/6d523aeaf0a35e4a13509ad773a36800fe162afc209deb2ae5ac80a88668e0afa6b2e2e3c9b737d57d107b4832d228e90054bd42e86b5813b1289865728a5211
+  checksum: 10/06fae6c497de127efb33c283a5c672f63b74617ceb4ac3fe65a7ad73e9e2c79aaaa6aa6ebde1b1b47c0b561c0617f76fa90cd888401c1cd1a02b7f6c45b298cc
   languageName: node
   linkType: hard
 
